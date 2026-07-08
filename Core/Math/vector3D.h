@@ -4,8 +4,8 @@
 #define VECTOR_3D
 
 #include <math.h>
-#include "accuracy.h"
 #include <iostream>
+#include "../System/precision.h"
 
 namespace pe {
 

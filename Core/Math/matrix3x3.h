@@ -47,6 +47,26 @@ namespace pe {
 				= data[6] = data[7] = data[8] = 0;
 		}
 
+		// Constructor that sets the main diagonal
+		Matrix3x3(const Vector3D& v){
+			data[1] = data[2] = data[3] = data[5]
+				= data[6] = data[7] = 0;
+
+			data[0] = v.x;
+			data[4] = v.y;
+			data[8] = v.z;
+		}
+
+
+		// Constructor that sets the main diagonal
+		Matrix3x3(real r){
+			data[1] = data[2] = data[3] = data[5]
+				= data[6] = data[7] = 0;
+				
+			data[0] = data[4] = data[8] = r;
+		}
+
+
 		// Argumented constructor 
 		Matrix3x3(real d0, real d1, real d2, real d3, real d4, real d5,
 			real d6, real d7, real d8) {

@@ -1,28 +1,58 @@
 /*
-	Header file for class representing an oriented bounding box.
+	Header file for class representing a bounding box.
+	This class extends the functionality of the bounding volume class,
+	specifying the shape of the volume (being a box, or rectangulat prism).
+	In particular, this is an OBB, since it can be oriented.
 */
 
-#ifndef ORIENTED_BOUNDING_BOX_H
-#define ORIENTED_BOUNDING_BOX_H
+#ifndef BOUNDING_BOX_H
+#define BOUNDING_BOX_H
 
-#include "boundingBox.h"
 #include <Eigen/Dense>
+#include "boundingVolume.h"
 
-namespace pe {
+namespace pe{
 
-	class OrientedBoundingBox : public BoundingBox {
+	class BoundingBox : public BoundingVolume {
+
+	protected:
+
+		/*
+			The scale of the box after having fit it in local coordinates.
+		*/
+		Vector3D halfsize;
+
+		
+		/*
+			The orientation of the bounding volume after fitting it
+			to the local object (still in local space).
+		*/
+		Matrix3x3 orientation;
+
+		/*
+			The offset of the object after fitting it in local space.
+		*/
+		Vector3D offset;
+
 
 	public:
 
-		OrientedBoundingBox() :
-			BoundingBox(Vector3D::ZERO, Matrix3x3::IDENTITY, Vector3D::ZERO) {}
+		BoundingBox() :,
+			halfsize{ Vector3D::ZERO }, orientation{Matrix3x3::IDENTITY},
+			offset{Vector3D::ZERO} {}
 
 
-		OrientedBoundingBox(
-			const Vector3D& halfsize,
-			const Vector3D& position = Vector3D::ZERO,
-			const Matrix3x3& orientation = Quaternion::IDENTITY
-		) : BoundingBox(position, orientation, halfsize) {}
+		BoundingBox(
+			const Vector3D& offset, 
+			const Matrix3x3& orientation,
+			const Vector3D& halfsize
+		) : halfsize{halfsize}, orientation{orientation}, 
+			offset{offset} {}
+
+
+		TYPE getType() const override {
+			return TYPE::BOX;
+		}
 
 
 		void fit(const std::vector<Vector3D>& vertices) {
@@ -60,7 +90,7 @@ namespace pe {
 			// Computing eigenvalues and eigenvectors
 			Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> eigensolver(covariance);
 			if (eigensolver.info() != Eigen::Success) {
-				std::cerr << "Eigen decomposition failed." << std::endl;
+				std::cerr << "Eigen decomposition failed.\n";
 				return;
 			}
 
@@ -96,7 +126,21 @@ namespace pe {
 
 			// The offset from the object's local origin (centroid)
 			Eigen::Vector3d o = eigenvectors * center;
-			position = Vector3D(o.x(), o.y(), o.z());
+			offset = Vector3D(o.x(), o.y(), o.z());
+		}
+
+
+		/*
+			Returns the position and orientation and scale
+			as a homogeneous matrix.
+		*/
+		Matrix3x4 getTransformMatrix() const override {
+			return Matrix3x4(orientation, offset);
+		}
+
+
+		Vector3D getScale() const override{
+			return halfSize;
 		}
 
 	};

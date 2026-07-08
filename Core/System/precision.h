@@ -35,13 +35,10 @@
 
 namespace pe {
 	typedef float real;
-	constexpr real PI = 3.141592f;
+	typedef uint32_t entity_id; 
 
-	// Enum
-	enum class Order {
-		CLOCKWISE,
-		COUNTER_CLOCKWISE
-	};
+	constexpr real PI = 3.141592f;
+	constexpr entity_id NULL_ENTITY = 0;
 }
 
 #endif

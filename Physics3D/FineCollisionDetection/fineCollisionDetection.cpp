@@ -5,7 +5,7 @@ using namespace pe;
 
 
 static inline real pe::transformToAxis(
-    const Box& box,
+    const CollisionBox& box,
     const Vector3D& axis
 ) {
     return
@@ -16,8 +16,8 @@ static inline real pe::transformToAxis(
 
 
 static inline real pe::penetrationOnAxis(
-    const Box& one,
-    const Box& two,
+    const CollisionBox& one,
+    const CollisionBox& two,
     const Vector3D& axis,
     const Vector3D& toCentre
 ) {
@@ -36,8 +36,8 @@ static inline real pe::penetrationOnAxis(
 }
 
 static inline bool pe::overlapOnAxis(
-    const Box& one,
-    const Box& two,
+    const CollisionBox& one,
+    const CollisionBox& two,
     const Vector3D& axis,
     const Vector3D& toCentre
 ) {
@@ -54,8 +54,8 @@ static inline bool pe::overlapOnAxis(
 
 
 bool pe::boxAndBox(
-    const Box one,
-    const Box& two
+    const CollisionBox& one,
+    const CollisionBox& two
 ) {
     // Finds the vector between the two centres
     Vector3D toCentre = two.getAxis(3) - one.getAxis(3);
@@ -81,13 +81,13 @@ bool pe::boxAndBox(
         overlapOnAxis(one, two, one.getAxis(2) % two.getAxis(0), toCentre) &&
         overlapOnAxis(one, two, one.getAxis(2) % two.getAxis(1), toCentre) &&
         overlapOnAxis(one, two, one.getAxis(2) % two.getAxis(2), toCentre)
-        );
+    );
 }
 
 
 static inline bool pe::tryAxis(
-    const Box& one,
-    const Box& two,
+    const CollisionBox& one,
+    const CollisionBox& two,
     Vector3D axis,
     const Vector3D& toCentre,
     unsigned int index,
@@ -110,25 +110,22 @@ static inline bool pe::tryAxis(
 }
 
 
-void pe::fillPointFaceBoxBox(
-    const Box& one,
-    const Box& two,
+Collision pe::fillPointFaceBoxBox(
+    const CollisionBox& one,
+    const CollisionBox& two,
     const Vector3D& toCentre,
-    std::vector<Contact>& contacts,
     unsigned best,
     real pen
-)
-{
+) {
     /*
         This function is called when we know that a vertex from
         box two is in contact with box one.
     */
 
-    Contact contact;
+
 
     Vector3D normal = one.getAxis(best);
-    if (one.getAxis(best) * toCentre > 0)
-    {
+    if (one.getAxis(best) * toCentre > 0){
         normal = normal * -1.0f;
     }
 
@@ -138,13 +135,14 @@ void pe::fillPointFaceBoxBox(
     if (two.getAxis(2) * normal < 0) vertex.z = -vertex.z;
 
     // Contact data
+    Collision contact;
     contact.contactNormal = normal;
     contact.penetration = pen;
     contact.contactPoint = two.transformMatrix * vertex;
     contact.body[0] = one.body;
     contact.body[1] = two.body;
 
-    contacts.push_back(contact);
+    return contact;
 }
 
 
@@ -201,44 +199,41 @@ static inline Vector3D pe::contactPoint(
 }
 
 
-unsigned int pe::boxAndBox(
-    const Box& one,
-    const Box& two,
-    std::vector<Contact>& contacts
+std::optional<Collision> pe::boxAndBox(
+    const CollisionBox& one,
+    const CollisionBox& two
 ) {
     Vector3D toCentre = two.getAxis(3) - one.getAxis(3);
     real pen = REAL_MAX;
     unsigned best = 0xffffff;
 
-    if (!tryAxis(one, two, one.getAxis(0), toCentre, 0, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(1), toCentre, 1, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(2), toCentre, 2, pen, best)) return 0;
+    if (!tryAxis(one, two, one.getAxis(0), toCentre, 0, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(1), toCentre, 1, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(2), toCentre, 2, pen, best)) return std::nullopt;
 
-    if (!tryAxis(one, two, two.getAxis(0), toCentre, 3, pen, best)) return 0;
-    if (!tryAxis(one, two, two.getAxis(1), toCentre, 4, pen, best)) return 0;
-    if (!tryAxis(one, two, two.getAxis(2), toCentre, 5, pen, best)) return 0;
+    if (!tryAxis(one, two, two.getAxis(0), toCentre, 3, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, two.getAxis(1), toCentre, 4, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, two.getAxis(2), toCentre, 5, pen, best)) return std::nullopt;
 
     unsigned int bestSingleAxis = best;
 
-    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(0), toCentre, 6, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(1), toCentre, 7, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(2), toCentre, 8, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(0), toCentre, 9, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(1), toCentre, 10, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(2), toCentre, 11, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(0), toCentre, 12, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(1), toCentre, 13, pen, best)) return 0;
-    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(2), toCentre, 14, pen, best)) return 0;
+    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(0), toCentre, 6, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(1), toCentre, 7, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(0) % two.getAxis(2), toCentre, 8, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(0), toCentre, 9, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(1), toCentre, 10, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(1) % two.getAxis(2), toCentre, 11, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(0), toCentre, 12, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(1), toCentre, 13, pen, best)) return std::nullopt;
+    if (!tryAxis(one, two, one.getAxis(2) % two.getAxis(2), toCentre, 14, pen, best)) return std::nullopt;
 
     assert(best != 0xffffff);
 
     if (best < 3) {
-        fillPointFaceBoxBox(one, two, toCentre, contacts, best, pen);
-        return 1;
+        return fillPointFaceBoxBox(one, two, toCentre, contacts, best, pen);
     }
     else if (best < 6) {
-        fillPointFaceBoxBox(two, one, toCentre * -1.0f, contacts, best - 3, pen);
-        return 1;
+        return fillPointFaceBoxBox(two, one, toCentre * -1.0f, contacts, best - 3, pen);
     }
     else {
         best -= 6;
@@ -272,25 +267,23 @@ unsigned int pe::boxAndBox(
         );
 
         // Contact data
-        Contact contact;
-
+        Collision contact;
         contact.penetration = pen;
         contact.contactNormal = axis;
         contact.contactPoint = vertex;
         contact.body[0] = one.body;
         contact.body[1] = two.body;
 
-        contacts.push_back(contact);
-
-        return 1;
+        return contact;
     }
-    return 0;
+
+    return std::nullopt;
 }
 
 
-bool pe::sphereAndSphere(
-    const Ball& one,
-    const Ball& two
+bool pe::checkSphereAndSphere(
+    const CollisionSphere& one,
+    const CollisionSphere& two
 ) {
     Vector3D midline = one.getAxis(3) - two.getAxis(3);
 
@@ -300,10 +293,9 @@ bool pe::sphereAndSphere(
 
 
 
-unsigned int pe::sphereAndSphere(
-    const Ball& one,
-    const Ball& two,
-    std::vector<Contact>& data
+std::optional<Collision> pe::sphereAndSphere(
+    const CollisionSphere& one,
+    const CollisionSphere& two
 ) {
 
     Vector3D positionOne = one.getAxis(3);
@@ -313,27 +305,25 @@ unsigned int pe::sphereAndSphere(
     real size = midline.magnitude();
 
     if (size <= 0.0f || size >= one.radius + two.radius) {
-        return 0;
+        return std::nullopt;
     }
 
     Vector3D normal = midline * (((real)1.0) / size);
 
-    Contact contact;
+    Collision contact;
     contact.contactNormal = normal;
     contact.contactPoint = positionOne + midline * (real)0.5;
     contact.penetration = (one.radius + two.radius - size);
     contact.body[0] = one.body;
     contact.body[1] = two.body;
-
-    data.push_back(contact);
-    return 1;
+    
+    return contact;
 }
 
 
-unsigned int pe::boxAndSphere(
-    const Box& box,
-    const Ball& sphere,
-    std::vector<Contact>& data
+std::optional<Collision> pe::boxAndSphere(
+    const CollisionBox& box,
+    const CollisionSphere& sphere
 ) {
     Vector3D centre = sphere.getAxis(3);
     Vector3D relCentre = box.transformMatrix.inverseTransform(centre);
@@ -343,7 +333,7 @@ unsigned int pe::boxAndSphere(
         realAbs(relCentre.y) - sphere.radius > box.halfSize.y ||
         realAbs(relCentre.z) - sphere.radius > box.halfSize.z
         ) {
-        return 0;
+        return std::nullopt;
     }
 
     Vector3D closestPt(0, 0, 0);
@@ -365,11 +355,11 @@ unsigned int pe::boxAndSphere(
     closestPt.z = dist;
 
     dist = (closestPt - relCentre).magnitudeSquared();
-    if (dist > sphere.radius * sphere.radius) return 0;
+    if (dist > sphere.radius * sphere.radius) return std::nullopt;
 
     Vector3D closestPtWorld = box.transformMatrix.transform(closestPt);
 
-    Contact contact;
+    Collision contact;
     contact.contactNormal = (closestPtWorld - centre);
     contact.contactNormal.normalize();
     contact.contactPoint = closestPtWorld;
@@ -377,8 +367,7 @@ unsigned int pe::boxAndSphere(
     contact.body[0] = box.body;
     contact.body[1] = sphere.body;
 
-    data.push_back(contact);
-    return 1;
+    return contact;
 }
 
 

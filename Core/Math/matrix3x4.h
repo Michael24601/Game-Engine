@@ -95,6 +95,27 @@ namespace pe {
 			data[11] = translation.z;
 		}
 
+
+		Matrix3x4(const Vector3D& translation) {
+
+			// Rotation (identity since not specified)
+			data[0] = 1.0;
+			data[1] = 0.0;	
+			data[2] = 0.0;
+			data[4] = 0.0;
+			data[5] = 1.0;	
+			data[6] = 0.0;
+			data[8] = 0.0;
+			data[9] = 0.0;	
+			data[10] = 1.0;
+
+			// Translation
+			data[3] = translation.x;	
+			data[7] = translation.y;	
+			data[11] = translation.z;
+		}
+
+
 		// Copy constructor
 		Matrix3x4(const Matrix3x4& matrix) {
 			// Uses overloaded = operator
@@ -371,6 +392,7 @@ namespace pe {
 			);
 		}
 
+
 		Matrix3x3 getRotation() const {
 			return Matrix3x3(
 				data[0], data[1], data[2],
@@ -425,13 +447,14 @@ namespace pe {
 			where the last row is [0 0 0 1]. It achieves the effect of
 			combining their transformations.
 		*/
-		void combineMatrix(const Matrix3x4& newMatrix) {
+		void combine(const Matrix3x4& newMatrix) {
 			setTranslation(
 				newMatrix.getRotation().transform(getTranslation())
 			);
 			addTranslation(newMatrix.getTranslation());
 			addRotation(newMatrix.getRotation());
 		}
+		
 	};
 }
 

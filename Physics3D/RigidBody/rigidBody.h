@@ -24,6 +24,12 @@ namespace pe {
 
 		static const real SLEEP_EPSILON;
 
+		/*
+			This is the ID of the entity that owns the object. 
+			Needed for O(1) lookup time in cases of collision and whatnot.
+		*/
+		const entity_id entityId;
+
 	public:
 
 		/*
@@ -161,15 +167,17 @@ namespace pe {
 	public:
 
 
-		RigidBody() : isAwake{true} {};
+		RigidBody() : isAwake{true}, entityId{NULL_ENTITY} {};
 
 
 		RigidBody(
 			real mass,
 			const Matrix3x3& inertiaTensor,
+			entity_id entityId = NULL_ENTITY, 
 			const Vector3D& position = Vector3D::ZERO,
 			const Quaternion& orientation = Quaternion::IDENTITY
-		) : position{ position }, orientation{orientation}, isAwake {true} {
+		) : position{ position }, orientation{orientation}, isAwake {true},
+			entityId{entityId} {
 			
 			setMass(mass);
 			setInertiaTensor(inertiaTensor);
@@ -283,6 +291,11 @@ namespace pe {
 
 		static inline void calculateTransformMatrix(Matrix3x4& transformMatrix,
 			const Vector3D& position, const Quaternion& orientation);
+
+
+		inline entity_id getEntityId() const {
+			return entityId;
+		}
 
 	};
 }

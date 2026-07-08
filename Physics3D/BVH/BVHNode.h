@@ -7,7 +7,8 @@
 #define BOUNDING_VOLUME_HIERARCHY_NODE_H
 
 #include "BVHSphere.h"
-#include "rigidObject.h"
+#include "../RigidBody/rigidBody.h"
+
 
 namespace pe {
 
@@ -19,7 +20,7 @@ namespace pe {
 		which store the two bodies that may need to be checked.
 	*/
 	struct PotentialContact {
-		RigidObject* object[2];
+		RigidBody* body[2];
 	};
 
 
@@ -40,7 +41,7 @@ namespace pe {
 			in its subtree. In this case, this variables for the body and
 			bounding volume are nullptr.
 		*/
-		RigidObject* object;
+		RigidBody* body;
 
 		/*
 			Pointer to the parent node in the hierarchy(nullptr if it's the
@@ -56,10 +57,10 @@ namespace pe {
 			node is not a leaf node, the first parameter should be nullptr.
 		*/
 		BVHNode(
-			RigidObject* object,
+			RigidBody* body,
 			const BVHSphere& sphere,
 			BVHNode* parent
-		) : object{ object }, boundingVolume(sphere), parent{parent} {
+		) : body{ body }, boundingVolume(sphere), parent{parent} {
 			children[0] = children[1] = nullptr;
 		}
 
@@ -68,7 +69,7 @@ namespace pe {
 			body in its bounding space.
 		*/
 		bool isLeaf() const {
-			return object != nullptr;
+			return body != nullptr;
 		}
 
 		/*
@@ -152,7 +153,7 @@ namespace pe {
 			where each node has 0 or 2 children, but never 1.
 		*/
 		void insertInSubtree(
-			RigidObject* object,
+			RigidBody* body,
 			const BVHSphere& sphere
 		);
 

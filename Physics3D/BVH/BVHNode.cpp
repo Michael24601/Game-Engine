@@ -62,8 +62,8 @@ unsigned int BVHNode::getPotentialContactsWith(
 			(those two).
 		*/
 		if (isLeaf() && other->isLeaf()) {
-			contacts->object[0] = object;
-			contacts->object[1] = other->object;
+			contacts->body[0] = body;
+			contacts->body[1] = other->body;
 			return 1;
 		}
 		/*
@@ -112,7 +112,7 @@ unsigned int BVHNode::getPotentialContactsWith(
 
 
 void BVHNode::insertInSubtree(
-	RigidObject* object,
+	RigidBody* body,
 	const BVHSphere& boundingVolume
 ) {
 
@@ -131,19 +131,19 @@ void BVHNode::insertInSubtree(
 			the second.
 		*/
 		children[0] = new BVHNode(
-			this->object,
+			this->body,
 			this->boundingVolume,
 			this
 		);
 		// Child two holds the new body
 		children[1] = new BVHNode(
-			object,
+			body,
 			boundingVolume,
 			this
 		);
 
 		// And we remove the body from the node that now became a parent
-		this->object = nullptr;
+		this->body = nullptr;
 
 		// And we then recalculate the bounding volumes of all the ancestors
 		recalculateBoundingVolume();
@@ -163,10 +163,10 @@ void BVHNode::insertInSubtree(
 		*/
 		if (children[0]->boundingVolume.getNewGrowth(boundingVolume) >
 			children[1]->boundingVolume.getNewGrowth(boundingVolume)) {
-			children[0]->insertInSubtree(object, boundingVolume);
+			children[0]->insertInSubtree(body, boundingVolume);
 		}
 		else {
-			children[1]->insertInSubtree(object, boundingVolume);
+			children[1]->insertInSubtree(body, boundingVolume);
 		}
 	}
 }
@@ -189,13 +189,13 @@ BVHNode::~BVHNode() {
 		}
 		// Write its data to our parent.
 		parent->boundingVolume = sibling->boundingVolume;
-		parent->object = sibling->object;
+		parent->body = sibling->body;
 		parent->children[0] = sibling->children[0];
 		parent->children[1] = sibling->children[1];
 
 		// We then delete the sibling
 		sibling->parent = nullptr;
-		sibling->object = nullptr;
+		sibling->body = nullptr;
 		sibling->children[0] = nullptr;
 		sibling->children[1] = nullptr;
 		delete sibling;

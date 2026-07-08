@@ -19,18 +19,22 @@ namespace pe {
 		// The radius of the sphere
 		real radius;
 
+		// The offset of the sphere in local coordinates
+		Vector3D offset;
+
+		// No need to store a rotation as it is rotation invariant 
+
 	public:
 
 
 		BoundingSphere() :
-			BoundingVolume(Vector3D::ZERO, Matrix3x3::IDENTITY),
-			radius{ 0 } {}
+			radius{ 0 }, offset{Vector3D::ZERO} {}
 
 
 		BoundingSphere(
 			real radius,
-			const Vector3D& position = Vector3D::ZERO
-		) : BoundingVolume(position, Matrix3x3::IDENTITY), radius{radius} {}
+			const Vector3D& offset = Vector3D::ZERO
+		) : radius{radius}, offset{offset} {}
 
 
 		TYPE getType() const override {
@@ -38,7 +42,7 @@ namespace pe {
 		}
 
 
-		void fit(const std::vector<Vector3D>& vertices) {
+		void fit(const std::vector<Vector3D>& vertices) override {
 			/*
 				Calculates the smallest bounding sphere that encompasses
 				the given vertices.
@@ -81,7 +85,7 @@ namespace pe {
 				}
 			}
 
-			position = center;
+			offset = center;
 		}
 
 
@@ -90,13 +94,16 @@ namespace pe {
 		}
 
 
-		/*
-			The smallest sphere encompassing a sphere (centered at the
-			same place) is the sphere itself.
-		*/
-		real getBVHSphereRadius() const override {
-			return radius;
+		Matrix3x4 getTransformMatrix() const override {
+			// Rotation is always the identity
+			return Matrix3x4(offset);
 		}
+
+
+		Vector3D getScale() const override{
+			return Vector3D(radius);
+		}
+
 	};
 }
 

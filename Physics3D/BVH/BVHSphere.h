@@ -19,7 +19,7 @@
 #ifndef BVH_SPHERE_H
 #define BVH_SPHERE_H
 
-#include "vector3D.h"
+#include "../../Core/Math/vector3D.h"
 
 namespace pe {
 
