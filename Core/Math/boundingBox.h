@@ -142,22 +142,6 @@ namespace pe{
 			return halfsize;
 		}
 
-
-		Matrix3x3 getInertiaTensor(real mass) const override{
-			// In the local space of the collision box (axis aligned),
-			// a box has the following inertia tensor.
-			real w2 = halfsize.x * halfsize.x * 4;
-			real h2 = halfsize.y * halfsize.y * 4;
-			real d2 = halfsize.z * halfsize.z * 4;
-			real factor = mass / 12.0;
-
-			Matrix3x3 tensor(Vector3D(
-				factor * (h2 + d2), factor * (w2 + d2), factor * (w2 + h2)
-			));
-
-			return tensor;
-		}
-
 	};
 }
 

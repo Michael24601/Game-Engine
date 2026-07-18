@@ -7,9 +7,9 @@
 #define BOUNDING_VOLUME_H
 
 #include <vector>
-#include "../../Core/Math/vector3D.h"
-#include "../../Core/Math/matrix3x3.h"
-#include "../../Core/Math/matrix3x4.h"
+#include "vector3D.h"
+#include "matrix3x3.h"
+#include "matrix3x4.h"
 
 namespace pe {
 
@@ -57,11 +57,6 @@ namespace pe {
 		
 		// Likewise, returns scale in each direction.
 		virtual Vector3D getScale() const = 0;
-
-
-		// Computes and returns inertia tensor of the shape given
-		// its mass.
-		virtual Matrix3x3 getInertiaTensor(real mass) const = 0;
 
 	};
 }

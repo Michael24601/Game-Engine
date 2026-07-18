@@ -8,9 +8,12 @@
 #include "Graphics/Material/shader.h"
 #include "Physics3D/RigidBody/rigidBody.h"
 #include "Physics3D/RigidBody/rigidBodyGravity.h"
-#include "Physics3D/FineCollisionDetection/boundingBox.h"
 #include "Physics3D/FineCollisionDetection/fineCollisionSystem.h"
 #include "Physics3D/CollisionResolution/collisionResolver.h"
+#include "Physics3D/FineCollisionDetection/collider.h"
+#include "Core/Math/boundingBox.h"
+#include "Graphics/Mesh/mesh.h"
+#include "Graphics/Material/material.h"
 
 using namespace pe;
 
@@ -78,6 +81,39 @@ std::vector<float> cubeVertices = {
 };
 
 
+std::vector<float> cubeUniqueVertices = {
+    -1.0f, -1.0f, -1.0f,
+     1.0f, -1.0f, -1.0f,
+     1.0f,  1.0f, -1.0f,
+    -1.0f,  1.0f, -1.0f,
+    -1.0f, -1.0f,  1.0f,
+     1.0f, -1.0f,  1.0f,
+     1.0f,  1.0f,  1.0f,
+    -1.0f,  1.0f,  1.0f
+};
+
+
+std::vector<unsigned int> cubeIndices = {
+    0, 1, 2,
+    0, 2, 3,
+
+    5, 4, 7,
+    5, 7, 6,
+
+    4, 0, 3,
+    4, 3, 7,
+
+    1, 5, 6,
+    1, 6, 2,
+
+    4, 5, 1,
+    4, 1, 0,
+
+    3, 2, 6,
+    3, 6, 7
+};
+
+
 glm::mat4 convertToGLM(const Matrix3x4& m) {
 	return glm::mat4(
 		m.data[0], m.data[4], m.data[8], 0.0f,
@@ -93,8 +129,8 @@ int main(){
     GlfwWindowWrapper window(1200, 800, 6, "window", true);
 
     // Data
-    VertexBuffer vb(36, std::vector<unsigned int>{3}, 3, GL_STATIC_DRAW);
-    vb.setData(cubeVertices);
+    Mesh mesh(cubeUniqueVertices, 8, std::vector<unsigned int>{3}, 
+        Topology::TRIANGLE, BufferUsage::STATIC, cubeIndices);
 
     // Camera parameters
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 10.0f);
@@ -129,15 +165,18 @@ int main(){
         "Graphics/Shaders/shader.vert", 
         "Graphics/Shaders/shader.frag"
     );
-    shader.setUniform("color", glm::vec4(1.0, 0, 0, 1.0));
-    shader.setUniform("model", glm::mat4(1.0));
-    shader.setUniform("view", view);
-    shader.setUniform("projection", projection);
+    
+    Material material(&shader);
+    material.setUniform("color", glm::vec4(1.0, 0, 0, 1.0));
+    material.setUniform("model", glm::mat4(1.0));
+    material.setUniform("view", view);
+    material.setUniform("projection", projection);
 
     BoundingBox* box = new BoundingBox(Vector3D(0.0, 0.0, 0.0), 
         Matrix3x3::IDENTITY, Vector3D(1.0));
+    Collider* col1 = new Collider(box);
     real mass = 1.0;
-    Matrix3x3 tensor = box->getInertiaTensor(mass);
+    Matrix3x3 tensor = col1->getLocalInertiaTensor(mass);
     RigidBody* body = new RigidBody(mass, tensor);
     body->position = Vector3D(0.0, 3.0, 0.0);
     body->calculateDerivedData();
@@ -148,6 +187,7 @@ int main(){
 
     BoundingBox* floor = new BoundingBox(Vector3D(0.0, -2.0, 0.0), 
         Matrix3x3::IDENTITY, Vector3D(10.0, 0.5, 10.0));
+    Collider* col2 = new Collider(floor);
 
     float deltaT = 0.00001;
     float lastTime = glfwGetTime();
@@ -175,28 +215,33 @@ int main(){
         else if (glfwGetKey(window.getWindow(), GLFW_KEY_A) == GLFW_RELEASE) {
             
         }
+        
+        if (glfwGetKey(window.getWindow(), GLFW_KEY_B) == GLFW_PRESS) {
+            Vector3D f(0.5, 15.0, -0.5);
+            Vector3D p(0.0, -1.0, 1.0);
+            body->addForceAtLocalPoint(f, p);
+        }
 
         if(active){
             g.updateForce(body, deltaT);
         }
 
         std::optional<Collision> c = FineCollisionSystem::detectCollision(
-            body, nullptr, box, floor,
-            body->transformMatrix, Matrix3x4::IDENTITY,
-            Vector3D(1.0), Vector3D(1.0)
-        );
+            body, nullptr, col1, col2);
 
         if(c.has_value()){
-            Contact contact(c.value(), 0.5, 0.0);
+            Contact contact(c.value(), 0.15, 0.005);
             std::vector<Contact> contacts{contact};
-            CollisionResolver resolver(10, 10, 0.01, 0.1);
+            CollisionResolver resolver(3, 3, 0.01, 0.01);
             resolver.resolveContacts(contacts, deltaT);
         }
 
         // Physics
         body->integrate(deltaT);
+        col1->update(body->transformMatrix, Vector3D(1.0));
+        col2->update(Matrix3x4::IDENTITY, Vector3D(1.0));
 
-        shader.setUniform("model", convertToGLM(body->transformMatrix));
+        material.setUniform("model", convertToGLM(body->transformMatrix));
 
         if (deltaTime >= frameRate) {
 
@@ -208,7 +253,10 @@ int main(){
 
             // Rendering 
 
-            shader.render(vb);
+            shader.bindProgram();
+            material.bindToShader();
+            mesh.getVertexBuffer()->draw();
+            shader.unbindProgram();
 
             glfwSwapBuffers(window.getWindow());
 
@@ -218,6 +266,9 @@ int main(){
 
 
     delete box;
+    delete floor;
+    delete col1;
+    delete col2;
 
     return 0;
 }

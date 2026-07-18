@@ -3,6 +3,7 @@
 #define VERTEX_BUFFER_H
 
 #include "shaderProgram.h"
+#include "vertexTypes.h"
 
 namespace pe {
 
@@ -23,7 +24,7 @@ namespace pe {
             (vec3, vec4...), and the draw type (static or dynamic) this function
             allocated the memory on the GPU, to be filled later on.
         */
-        void allocateBuffer() {
+        void allocateBuffer(std::vector<unsigned int> indexes = {}) {
 
             // Generating VAO and VBO
             glGenVertexArrays(1, &vao);
@@ -39,20 +40,34 @@ namespace pe {
             // Error checking
             checkForOpenGLError();
 
+            // Optional EBO
+            if (useIndexes) {
+
+                glGenBuffers(1, &ebo);
+                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+
+                glBufferData(
+                    GL_ELEMENT_ARRAY_BUFFER,
+                    indexes.size() * sizeof(unsigned int),
+                    indexes.data(),
+                    drawType
+                );
+            }
+
             size_t offset = 0;
-            for (int i = 0; i < attributeNumber; i++) {
+            for (int i = 0; i < attributes.size(); i++) {
                 glVertexAttribPointer(
                     i,
-                    attributeSizes[i],
+                    attributes[i],
                     GL_FLOAT,
                     GL_FALSE,
-                    sizeof(float) * attributeSizes[i],
+                    sizeof(float) * attributes[i],
                     (void*)(offset)
                 );
 
                 glEnableVertexAttribArray(i);
 
-                offset += vertexNumber * sizeof(float) * attributeSizes[i];
+                offset += vertexNumber * sizeof(float) * attributes[i];
             }
 
             // Unbinding the VAO
@@ -71,53 +86,56 @@ namespace pe {
 		// For faces
 		GLuint vao;
 		GLuint vbo;
+        GLuint ebo;
 
         /*
             The size of each attribute, meaning whether it is a vec2, vec3,
             or vec4.
         */
-        const std::vector<unsigned int> attributeSizes;
+        std::vector<unsigned int> attributes;
 
         // The total size of the data
         size_t totalDataSize;
 
-        const unsigned int attributeNumber;
-        // Vertex number per attribute
+        // Vertex number (unique vertices, regardless of EBO)
         const GLsizei vertexNumber;
 
-        /*
-            Determines if a face (triangle) or edge (line) is being drawn.
-            Its value is 3 (triangle) or 2 (edge), and refers to how the
-            vertices are packed, in threes or twos.
-        */
-        unsigned int topologyType;
+        // The number of indexes in EBO (total number of vertices)
+        const GLsizei indexCount;
 
-        VertexBuffer(
-            int vertexNumber,
-            const std::vector<unsigned int>& attributeSizes,
-            unsigned int topologyType,
-            GLenum drawType
-        ) : drawType{ drawType }, 
-            attributeSizes(attributeSizes),
-            attributeNumber{static_cast<unsigned int>(attributeSizes.size())},
-            vertexNumber{vertexNumber},
-            topologyType{ topologyType }, 
-            vao{ 0 }, 
-            vbo{0} {
+        // To use or not to use an ebo
+        bool useIndexes;
 
-            // Ensuring the topology type is acceptable
-            if (topologyType != 2 && topologyType != 3) {
-                throw std::invalid_argument(
-                    "topologyType must be 2 (edges) or 3 (triangles)"
-                );
-            }
+        GLenum topologyType;
+
+        VertexBuffer(VertexDataType dataType, Topology topology,
+            std::vector<unsigned int> indexes = {}) : 
+            vertexNumber{dataType.vertexCount},
+            useIndexes{!indexes.empty()},
+            indexCount{indexes.size()} {
+
+            attributes = dataType.attributes;
+
+            if(topology == Topology::LINE) topologyType = GL_LINES;
+            else if(topology == Topology::TRIANGLE) topologyType = GL_TRIANGLES;
+            else if(topology == Topology::POINT) topologyType = GL_POINTS;
+
+            if(dataType.bufferUsage == BufferUsage::STATIC) 
+                drawType =  GL_STATIC_DRAW;
+            else if(dataType.bufferUsage == BufferUsage::DYNAMIC)
+                drawType = GL_DYNAMIC_DRAW;
 
             totalDataSize = 0;
-            for (int i = 0; i < attributeNumber; i++) {
-                totalDataSize += vertexNumber * sizeof(float) * attributeSizes[i];
+            for (int i = 0; i < attributes.size(); i++) {
+                totalDataSize += vertexNumber * sizeof(float) * attributes[i];
             }
             
-            allocateBuffer();
+            if(useIndexes){
+                allocateBuffer(indexes);
+            }
+            else{
+                allocateBuffer();
+            }
         }
 
 
@@ -129,6 +147,10 @@ namespace pe {
             if (vbo != 0) {
                 glDeleteBuffers(1, &vbo);
                 vbo = 0;
+            }
+            if (ebo != 0) {
+                glDeleteBuffers(1, &ebo);
+                ebo = 0;
             }
         }
 
@@ -143,7 +165,7 @@ namespace pe {
         ) {
             glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
-            if (attributeIndex >= attributeNumber || attributeIndex < 0) {
+            if (attributeIndex >= attributes.size() || attributeIndex < 0) {
                 throw std::invalid_argument(
                     "The attribute index is out of bounds"
                 );
@@ -158,12 +180,12 @@ namespace pe {
             // Moving past previous attributes
             int offset = 0;
             for (int i = 0; i < attributeIndex; i++) {
-                offset += vertexNumber * sizeof(float) * attributeSizes[i];
+                offset += vertexNumber * sizeof(float) * attributes[i];
             }
 
             // The data size for the current attribute
             int dataSize = 
-                vertexNumber * sizeof(float) * attributeSizes[attributeIndex];
+                vertexNumber * sizeof(float) * attributes[attributeIndex];
 
             // Updating the attribute data at the specific offset
             glBufferSubData(GL_ARRAY_BUFFER, offset, dataSize, attributeData.data());
@@ -205,18 +227,27 @@ namespace pe {
             Note that this function must be called after a shader program
             has been activated/used.
         */
-        void render() const {
+        void draw() const {
 
             // Binds VAO and draw
             glBindVertexArray(vao);
 
-            // Triangles
-            if (topologyType == 3) {
-                glDrawArrays(GL_TRIANGLES, 0, vertexNumber);
+            // Depends on whether or not we have a VBO
+            if(useIndexes){
+                glDrawElements(
+                    topologyType,
+                    indexCount,
+                    GL_UNSIGNED_INT,
+                    nullptr
+                );
             }
-            // Lines
-            else if (topologyType == 2) {
-                glDrawArrays(GL_LINES, 0, vertexNumber);
+            else
+            {
+                glDrawArrays(
+                    topologyType,
+                    0,
+                    vertexNumber
+                );
             }
 
             // Unbinds the VAO

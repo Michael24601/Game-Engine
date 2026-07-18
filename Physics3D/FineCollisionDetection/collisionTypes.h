@@ -2,7 +2,7 @@
 #ifndef COLLISION_TYPES_H
 #define COLLISION_TYPES_H
 
-#include "boundingVolume.h"
+#include "collider.h"
 #include "../RigidBody/rigidBody.h"
 #include "../../Core/Math/matrix3x4.h"
 
@@ -22,17 +22,10 @@ namespace pe{
         Vector3D halfSize;
         RigidBody* body;
 
-        CollisionBox(const BoundingVolume* box, RigidBody* body,
-            const Matrix3x4& worldTransform, const Vector3D& worldScale) {
-
-            // Combines initial scale used to fit box to local object,
-            // with the scale of the object in world coordinates.
-            halfSize = box->getScale().componentProduct(worldScale);
+        CollisionBox(const Collider* box, RigidBody* body) {
             this->body = body;
-
-            // Combines the two
-            transformMatrix = 
-                box->getTransformMatrix().combine(worldTransform);
+            halfSize = box->getScale();
+            transformMatrix = box->getTransformMatrix();
         }
 
 
@@ -53,21 +46,14 @@ namespace pe{
         RigidBody* body;
         real radius;
 
-        CollisionSphere(const BoundingVolume* sphere, RigidBody* body,
-            const Matrix3x4& worldTransform, const Vector3D& worldScale) {
-            // We expect the scale of the sphere to be the same in
-            // all directions. So we use any of the local scale components.
-            // For world scales we err on the side of caution and use the
-            // largest, though usually the world scale is also the same
-            // for all components.
-            radius = sphere->getScale().x * worldScale.max();
+        CollisionSphere(const Collider* sphere, RigidBody* body) {
             this->body = body;
-            
+            // We expect the scale of the sphere to be the same in
+            // all directions.
+            radius = sphere->getScale().x;
             // Sphere transform only includes translation since it is
             // rotationally invariant
-            transformMatrix = Matrix3x4(
-                sphere->getTransformMatrix().getTranslation() +
-                worldTransform.getTranslation());
+            transformMatrix = sphere->getTransformMatrix();
         }
 
         

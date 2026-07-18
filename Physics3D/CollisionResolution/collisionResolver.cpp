@@ -132,6 +132,7 @@ void CollisionResolver::adjustVelocities(
 				index = i;
 			}
 		}
+
 		if (index == c.size()) break;
 
 		// Do the resolution on the contact that came out top.

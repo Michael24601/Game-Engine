@@ -22,8 +22,10 @@
 
 #include <cfloat>
 #include <limits>
+#include <variant>
 #include <iostream>
 #include <vector>
+#include <unordered_map>
 #include <optional>
 
 #include <glm.hpp>
