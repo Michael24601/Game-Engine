@@ -60,6 +60,7 @@
 #include "BVHNode.h"
 #include <iostream>
 #include <iomanip>
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -99,18 +100,6 @@ namespace pe {
 			the sibling the parent.
 		*/
 		void removeSubtree(BVHNode* node);
-
-		
-		// Remove later
-		void displayAux(std::ostream& out, BVHNode* ptr, int indent) {
-			if (ptr == NULL)
-				return;
-			displayAux(out, ptr->children[0], indent + 8);
-			Vector3D centre = ptr->boundingVolume.centre;
-			real radius = ptr->boundingVolume.radius;
-			std::cout << std::setw(indent) << " " << ptr->body << "\n";
-			displayAux(out, ptr->children[1], indent + 8);
-		}
 
 
 		BVHNode* getRoot() {

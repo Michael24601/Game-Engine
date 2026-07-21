@@ -5,6 +5,7 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include "../../core/system/precision.h"
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -38,13 +39,13 @@ namespace pe {
             );
 
             if (window == NULL) {
-                std::cerr << "Failed to create GLFW window" << std::endl;
+                LOG_ERROR("Failed to create GLFW window.");
                 glfwTerminate();
             }
             glfwMakeContextCurrent(window);
 
             if (glewInit() != GLEW_OK) {
-                std::cerr << "Failed to initialize GLEW" << std::endl;
+                LOG_ERROR("Failed to initialize GLEW.");
             }
 
             // Sets up OpenGL states (for 3D)

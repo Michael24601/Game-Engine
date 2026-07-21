@@ -1,6 +1,5 @@
 
 #include "openglUtility.h"
-
 #include <stb_image_write.h>
 #include <stb_image.h>
 
@@ -17,7 +16,7 @@ GLuint pe::loadTexture(const std::string& imagePath) {
     stbi_set_flip_vertically_on_load(true);
     unsigned char* pixels = stbi_load(imagePath.c_str(), &width, &height, &channels, 0);
     if (!pixels) {
-        std::cerr << "Failed to load image: " << imagePath << std::endl;
+        LOG_ERROR("Failed to load image: " + imagePath + ".");
         return 0;
     }
 
@@ -33,7 +32,7 @@ GLuint pe::loadTexture(const std::string& imagePath) {
         textureFormat = GL_RGBA; // PNG image with alpha channel
     }
     else {
-        std::cerr << "Unsupported number of channels: " << channels << std::endl;
+        LOG_ERROR("Unsupported number of channels: " + std::to_string(channels) + ".");
         // If the format is unsupported, the memory allocated by STB Image is freed
         stbi_image_free(pixels);
         return 0;
@@ -97,7 +96,7 @@ GLuint pe::loadCubemap(const std::vector<std::string>& faces) {
         int width, height, channels;
         unsigned char* pixels = stbi_load(faces[i].c_str(), &width, &height, &channels, 0);
         if (!pixels) {
-            std::cerr << "Failed to load image: " << faces[i].c_str() << std::endl;
+            LOG_ERROR(std::string("Failed to load image: ") + faces[i].c_str() + ".");
             return 0;
         }
 
@@ -109,7 +108,7 @@ GLuint pe::loadCubemap(const std::vector<std::string>& faces) {
             textureFormat = GL_RGBA; // PNG image with alpha channel
         }
         else {
-            std::cerr << "Unsupported number of channels: " << channels << std::endl;
+            LOG_ERROR("Unsupported number of channels: " + std::to_string(channels) + ".");
             // If the format is unsupported, the memory allocated by STB Image is freed
             stbi_image_free(pixels);
             return 0;
@@ -146,8 +145,8 @@ std::string pe::readFileToString(const std::string& filePath) {
         return buffer.str();
     }
     else {
-        std::cerr << "Error: Unable to open file " << filePath << "\n";
-        exit(1);
+        LOG_ERROR("Unable to open file " + filePath + ".");
+        return "";
     }
 }
 
@@ -157,6 +156,7 @@ std::string pe::getUniqueDate() {
     std::time_t now_c = std::chrono::system_clock::to_time_t(now);
     struct tm localTime;
     if (localtime_s(&localTime, &now_c) != 0) {
+        LOG_ERROR("Failed to get local time.");
         throw std::runtime_error("Failed to get local time");
     }
     std::stringstream ss;
@@ -178,12 +178,12 @@ bool pe::createDirectory(const std::string& directory) {
             return true;
         }
         else {
-            std::cout << "Directory already exists.\n";
+            LOG_WARNING("Directory already exists.");
             return false;
         }
     }
     catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Error creating directory: " << e.what() << std::endl;
+        LOG_ERROR(std::string("Unable to create directory: ") + e.what() + ".");
         return false;
     }
 }
@@ -194,7 +194,7 @@ void pe::saveImage(
     const std::vector<unsigned char>& pixels
 ) {
     if (stbi_write_png(filename.c_str(), width, height, 4, pixels.data(), width * 4) == 0) {
-        std::cerr << "Error: Failed to save image '" << filename << "'" << std::endl;
+        LOG_ERROR("Error: Failed to save image '" + filename + "'.");
     }
 }
 

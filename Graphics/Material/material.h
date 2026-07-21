@@ -52,6 +52,11 @@ namespace pe{
             }
         }
 
+        
+        Shader* getShader() const{
+            return shader;
+        }
+
     };
 
 }

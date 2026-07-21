@@ -43,7 +43,7 @@ namespace pe {
 			Note that if we already had a position and orientation and size
 			set, this function overrides them.
 		*/
-		virtual void fit(const std::vector<Vector3D>& vertices) = 0;
+		virtual bool fit(const std::vector<Vector3D>& vertices) = 0;
 
 		/*
 			Returns the position, and orientation as a homogeneous matrix.

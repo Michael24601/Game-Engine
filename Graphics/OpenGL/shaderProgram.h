@@ -13,6 +13,7 @@
 #include <glm.hpp>
 #include <gtc/type_ptr.hpp>
 #include <gtc/matrix_transform.hpp>
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -36,8 +37,7 @@ namespace pe {
             if (!success) {
                 GLchar infoLog[512];
                 glGetShaderInfoLog(shaderID, 512, nullptr, infoLog);
-                std::cerr << "Shader compilation error:\n" << infoLog
-                    << "\n";
+                LOG_ERROR("Shader compilation error: " + std::string(infoLog) + ".");
                 glDeleteShader(shaderID);
                 return 0;
             }
@@ -60,8 +60,7 @@ namespace pe {
             if (!success) {
                 GLchar infoLog[512];
                 glGetProgramInfoLog(programID, 512, nullptr, infoLog);
-                std::cerr << "Shader program linking error:\n" << infoLog
-                    << "\n";
+                LOG_ERROR("Shader linking error: " + std::string(infoLog) + ".");
                 glDeleteProgram(programID);
                 return 0;
             }
@@ -76,8 +75,7 @@ namespace pe {
             glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
             if (!success) {
                 glGetShaderInfoLog(shader, 512, nullptr, infoLog);
-                std::cerr << "Shader compilation error:\n" << infoLog
-                    << "\n";
+                LOG_ERROR("Shader compilation error: " + std::string(infoLog) + ".");
             }
         }
 
@@ -88,8 +86,7 @@ namespace pe {
             glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
             if (!success) {
                 glGetProgramInfoLog(shaderProgram, 512, nullptr, infoLog);
-                std::cerr << "Shader program linking error:\n" << infoLog
-                    << "\n";
+                LOG_ERROR("Shader linking error: " + std::string(infoLog) + ".");
             }
         }
 

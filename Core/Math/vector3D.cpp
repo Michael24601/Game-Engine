@@ -7,9 +7,7 @@
 using namespace pe;
 
 const Vector3D Vector3D::ZERO(0, 0, 0);
-const Vector3D Vector3D::RIGHT(1, 0, 0);
-const Vector3D Vector3D::UP(0, 1, 0);
-const Vector3D Vector3D::FORWARD(0, 0, 1);
+const Vector3D Vector3D::ONE(1, 1, 1);
 
 
 

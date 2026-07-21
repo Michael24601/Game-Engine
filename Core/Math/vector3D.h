@@ -18,9 +18,7 @@ namespace pe {
 
 		// Static constants
 		static const Vector3D ZERO;
-		static const Vector3D RIGHT;
-		static const Vector3D UP;
-		static const Vector3D FORWARD;
+		static const Vector3D ONE;
 
 		// Vector coordinates 
 		real x;

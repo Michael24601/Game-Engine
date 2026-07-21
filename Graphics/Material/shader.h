@@ -13,6 +13,7 @@
 #include "../OpenGL/openglUtility.h"
 #include "../OpenGL/vertexBuffer.h"
 #include "uniformTypes.h"
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -82,8 +83,7 @@ namespace pe {
                 glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -93,8 +93,7 @@ namespace pe {
                 glUniform3fv(location, 1, glm::value_ptr(value));
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -104,8 +103,7 @@ namespace pe {
                 glUniform4fv(location, 1, glm::value_ptr(value));
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -117,8 +115,7 @@ namespace pe {
                     glm::value_ptr(arr[0]));
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -129,8 +126,7 @@ namespace pe {
                     glm::value_ptr(arr[0]));
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -140,8 +136,7 @@ namespace pe {
                 glUniform1f(location, value);
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program.\n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -151,8 +146,7 @@ namespace pe {
                 glUniform1i(location, value);
             }
             else {
-                // Handle error: Uniform location not found
-                std::cerr << "Uniform '" << name << "' not found in shader program. \n";
+                LOG_WARNING("Uniform '" + name + "' not found in shader program.");
             }
         }
 
@@ -177,8 +171,7 @@ namespace pe {
                 glUniform1i(location, uniform.textureUnit);
             }
             else {
-                std::cerr << "Sampler uniform '" << name 
-                    << "' not found in shader program.\n";
+                LOG_WARNING("Sampler uniform '" + name + "' not found in shader program.");
             }
 
             /*

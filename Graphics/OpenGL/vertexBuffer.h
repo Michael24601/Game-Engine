@@ -4,6 +4,7 @@
 
 #include "shaderProgram.h"
 #include "vertexTypes.h"
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -14,7 +15,7 @@ namespace pe {
         void checkForOpenGLError() const {
             GLenum error;
             while ((error = glGetError()) != GL_NO_ERROR) {
-                std::cerr << "OpenGL error: " << error << std::endl;
+                LOG_ERROR("OpenGL error: " + std::to_string(error) + ".");
             }
         }
 
@@ -158,6 +159,7 @@ namespace pe {
         /*
             Function to modify data in the existing VBO.
             The attribute index always starts at 0.
+            Note that the data is set sequentially not interleaved.
         */
         void setAttributeData(
             int attributeIndex, 

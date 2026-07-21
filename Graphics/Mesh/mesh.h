@@ -4,6 +4,7 @@
 
 #include "../OpenGL/vertexTypes.h"
 #include "../OpenGL/vertexBuffer.h"
+#include "../../Core/Math/boundingVolume.h"
 
 namespace pe{
 
@@ -40,7 +41,11 @@ namespace pe{
 
         Topology topology;
 
+        // Vertex buffer, fully owned 
         VertexBuffer* buffer;
+
+        // A bounding volume around the mesh, fully owned
+        BoundingVolume* volume;
 
     public:
 
@@ -49,6 +54,7 @@ namespace pe{
             const std::vector<unsigned int>& attributes,
             Topology topology,
             BufferUsage bufferUsage,
+            BoundingVolume* volume,
             // The EBO is optional
             const std::vector<unsigned int>& indexes = {}
         ) : vertexData(vertexData),
@@ -58,6 +64,7 @@ namespace pe{
         {
             useIndexes = !indexes.empty();
             dataType = VertexDataType(vertexCount, attributes, bufferUsage);
+            this->volume = volume;
 
             if(useIndexes){
                 buffer = new VertexBuffer(dataType, topology, indexes);
@@ -72,11 +79,17 @@ namespace pe{
 
         ~Mesh(){
             delete buffer;
+            delete volume;
         }
 
 
         VertexBuffer* getVertexBuffer() const{
             return buffer;
+        }
+
+
+        BoundingVolume* getBoundingVolume() const{
+            return volume;
         }
 
 

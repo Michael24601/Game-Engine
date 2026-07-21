@@ -27,12 +27,11 @@ real ParticleContact::calculateSeperationVecolity() const {
 		}
 	}
 	catch (const std::out_of_range& e) {
-		std::cerr << "Error: Out of range exception caught: " 
-			<< e.what() << "\n";
+		LOG_ERROR(std::string("Out of range exception caught: ") + e.what() + ".");
 	}
 	catch (const std::exception& e) {
 		// Handle other exceptions if necessary
-		std::cerr << "Error: " << e.what() << "\n";
+		LOG_ERROR(std::string("Exception caught: ") + e.what() + ".");
 	}
 
 	return contactNormal.scalarProduct(relativeVelocity);

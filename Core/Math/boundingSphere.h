@@ -9,6 +9,7 @@
 #define BOUNDING_SPHERE_H
 
 #include "boundingVolume.h"
+#include "../System/logger.h"
 
 namespace pe {
 
@@ -42,7 +43,7 @@ namespace pe {
 		}
 
 
-		void fit(const std::vector<Vector3D>& vertices) override {
+		bool fit(const std::vector<Vector3D>& vertices) override {
 			/*
 				Calculates the smallest bounding sphere that encompasses
 				the given vertices.
@@ -52,7 +53,8 @@ namespace pe {
 			*/
 
 			if (vertices.empty()) {
-				return;
+				LOG_ERROR("Vertex array is empty.")
+				return false;
 			}
 
 			// Initializes the center to the first point
@@ -86,6 +88,8 @@ namespace pe {
 			}
 
 			offset = center;
+
+			return true;
 		}
 
 

@@ -131,7 +131,7 @@ void RigidBody::calculateDerivedData() {
 
 void RigidBody::setAngularDamping(real damping) {
 	if (damping > 1 || damping < 0) {
-		std::cerr << "The angular damping coefficient must be between 0.0 and 1.0\n";
+		LOG_WARNING("The angular damping coefficient must be between 0.0 and 1.0.");
 	}
 	else {
 		angularDamping = damping;
@@ -141,7 +141,7 @@ void RigidBody::setAngularDamping(real damping) {
 
 void RigidBody::setLinearDamping(real damping) {
 	if (damping > 1 || damping < 0) {
-		std::cerr << "The linear damping coefficient must be between 0.0 and 1.0\n";
+		LOG_WARNING("The linear damping coefficient must be between 0.0 and 1.0.");
 	}
 	else {
 		linearDamping = damping;

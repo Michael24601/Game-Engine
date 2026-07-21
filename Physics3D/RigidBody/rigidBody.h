@@ -15,6 +15,7 @@
 #include "../../Core/Math/vector3D.h"
 #include "../../Core/Math/matrix3x4.h"
 #include "../../Core/Math/matrix3x3.h"
+#include "../../Core/System/logger.h"
 
 namespace pe {
 
@@ -173,11 +174,9 @@ namespace pe {
 		RigidBody(
 			real mass,
 			const Matrix3x3& inertiaTensor,
-			entity_id entityId = NULL_ENTITY, 
-			const Vector3D& position = Vector3D::ZERO,
-			const Quaternion& orientation = Quaternion::IDENTITY
-		) : position{ position }, orientation{orientation}, isAwake {true},
-			entityId{entityId} {
+			entity_id entityId = NULL_ENTITY
+		) : isAwake {true}, entityId{entityId}, 
+			orientation{Quaternion::IDENTITY}, position{Vector3D::ZERO} {
 			
 			setMass(mass);
 			setInertiaTensor(inertiaTensor);

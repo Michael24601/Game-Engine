@@ -5,7 +5,7 @@ CXX = C:\msys64\mingw32\bin\g++
 CXXFLAGS = -Wall -Wextra -std=c++20
 
 # Additional include directories
-INCLUDES = -I./include -I./External/glm-master/glm -I./External/glfw-3.3.8.bin.WIN32/include -I./External/glew-2.2.0/include -I./External/stb -I./External/eigen-3.4.0 
+INCLUDES = -I./include -I./External/glm-master/glm -I./External/glfw-3.3.8.bin.WIN32/include -I./External/glew-2.2.0/include -I./External/stb -I./External/eigen-3.4.0 -I./External/nlohmann -I./External/obj-loader
 
 # Additional libraries directories
 LDFLAGS = -L./lib -L./External/glew-2.2.0/lib/Release/Win32 -L./External/glfw-3.3.8.bin.WIN32/lib-mingw-w64 -Wl,-subsystem,console

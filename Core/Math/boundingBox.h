@@ -10,6 +10,7 @@
 
 #include <Eigen/Dense>
 #include "boundingVolume.h"
+#include "../System/logger.h"
 
 namespace pe{
 
@@ -54,7 +55,7 @@ namespace pe{
 		}
 
 
-		void fit(const std::vector<Vector3D>& vertices) {
+		bool fit(const std::vector<Vector3D>& vertices) override {
 
 			/*
 				Calculates the offset, halfsize, and initial orientation (needs
@@ -68,7 +69,8 @@ namespace pe{
 			*/
 
 			if (vertices.empty()) {
-				return;
+				LOG_ERROR("Vertex array is empty.");
+				return false;
 			}
 
 			int size = vertices.size();
@@ -89,8 +91,8 @@ namespace pe{
 			// Computing eigenvalues and eigenvectors
 			Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> eigensolver(covariance);
 			if (eigensolver.info() != Eigen::Success) {
-				std::cerr << "Eigen decomposition failed.\n";
-				return;
+				LOG_ERROR("Eigen decomposition failed.");
+				return false;
 			}
 
 			Eigen::VectorXd eigenvalues = eigensolver.eigenvalues();
@@ -126,6 +128,8 @@ namespace pe{
 			// The offset from the object's local origin (centroid)
 			Eigen::Vector3d o = eigenvectors * center;
 			offset = Vector3D(o.x(), o.y(), o.z());
+
+			return true;
 		}
 
 

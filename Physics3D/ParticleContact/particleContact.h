@@ -18,6 +18,7 @@
 #define PARTICLE_CONTACT_H
 
 #include "../Particle/particle.h"
+#include "../../Core/System/logger.h"
 
 namespace pe {
 

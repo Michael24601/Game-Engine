@@ -30,3 +30,30 @@ real pe::generateRandomNumber(real min, real max) {
     std::uniform_real_distribution<real> distribution(min, max);
     return distribution(gen);
 }
+
+
+std::ofstream pe::createLogFile(std::string& folder){
+    namespace fs = std::filesystem;
+
+    // Create Logs directory
+    fs::create_directories(folder);
+
+    // Current time
+    auto now = std::chrono::system_clock::now();
+    auto time = std::chrono::system_clock::to_time_t(now);
+
+    std::tm tm{};
+#ifdef _WIN32
+    localtime_s(&tm, &time);
+#else
+    localtime_r(&time, &tm);
+#endif
+
+    // Format filename
+    std::stringstream filename;
+    filename << folder << "/engine_"
+             << std::put_time(&tm, "%Y-%m-%d_%H-%M-%S")
+             << ".log";
+
+    return std::ofstream(filename.str());
+}

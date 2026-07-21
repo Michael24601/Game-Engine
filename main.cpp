@@ -14,6 +14,8 @@
 #include "Core/Math/boundingBox.h"
 #include "Graphics/Mesh/mesh.h"
 #include "Graphics/Material/material.h"
+#include "Scene/Loaders/objLoader.h"
+#include "Graphics/OpenGL/GLMConverter.h"
 
 using namespace pe;
 
@@ -114,23 +116,14 @@ std::vector<unsigned int> cubeIndices = {
 };
 
 
-glm::mat4 convertToGLM(const Matrix3x4& m) {
-	return glm::mat4(
-		m.data[0], m.data[4], m.data[8], 0.0f,
-		m.data[1], m.data[5], m.data[9], 0.0f,
-		m.data[2], m.data[6], m.data[10], 0.0f,
-		m.data[3], m.data[7], m.data[11], 1.0f
-	);
-}
-
-
 int main(){
 
     GlfwWindowWrapper window(1200, 800, 6, "window", true);
 
     // Data
-    Mesh mesh(cubeUniqueVertices, 8, std::vector<unsigned int>{3}, 
-        Topology::TRIANGLE, BufferUsage::STATIC, cubeIndices);
+    ObjLoader loader;
+    Mesh* mesh = loader.loadMesh("Assets/Objects/cube.obj");
+    BoundingVolume* box = mesh->getBoundingVolume();
 
     // Camera parameters
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 10.0f);
@@ -162,8 +155,8 @@ int main(){
     Shader shader(
         std::vector<unsigned int>{3}, 
         // Link must be relative to main.cpp
-        "Graphics/Shaders/shader.vert", 
-        "Graphics/Shaders/shader.frag"
+        "Assets/Shaders/shader.vert", 
+        "Assets/Shaders/shader.frag"
     );
     
     Material material(&shader);
@@ -172,8 +165,6 @@ int main(){
     material.setUniform("view", view);
     material.setUniform("projection", projection);
 
-    BoundingBox* box = new BoundingBox(Vector3D(0.0, 0.0, 0.0), 
-        Matrix3x3::IDENTITY, Vector3D(1.0));
     Collider* col1 = new Collider(box);
     real mass = 1.0;
     Matrix3x3 tensor = col1->getLocalInertiaTensor(mass);
@@ -241,7 +232,7 @@ int main(){
         col1->update(body->transformMatrix, Vector3D(1.0));
         col2->update(Matrix3x4::IDENTITY, Vector3D(1.0));
 
-        material.setUniform("model", convertToGLM(body->transformMatrix));
+        material.setUniform("model", convert(body->transformMatrix));
 
         if (deltaTime >= frameRate) {
 
@@ -255,7 +246,7 @@ int main(){
 
             shader.bindProgram();
             material.bindToShader();
-            mesh.getVertexBuffer()->draw();
+            mesh->getVertexBuffer()->draw();
             shader.unbindProgram();
 
             glfwSwapBuffers(window.getWindow());
@@ -265,10 +256,10 @@ int main(){
     }
 
 
-    delete box;
     delete floor;
     delete col1;
     delete col2;
+    delete mesh;
 
     return 0;
 }
