@@ -16,6 +16,7 @@
 #include "../../Core/Math/matrix3x4.h"
 #include "../../Core/Math/matrix3x3.h"
 #include "../../Core/System/logger.h"
+#include "../../Core/Math/intertiaTensorUtil.h"
 
 namespace pe {
 
@@ -178,8 +179,14 @@ namespace pe {
 		) : isAwake {true}, entityId{entityId}, 
 			orientation{Quaternion::IDENTITY}, position{Vector3D::ZERO} {
 			
-			setMass(mass);
-			setInertiaTensor(inertiaTensor);
+			if(mass != 0.0){
+				inverseMass = 1.0 / mass;
+			}
+			else{
+				LOG_ERROR("Mass can't be 0.");
+				exit(1);
+			}
+			inverseInertiaTensor.setInverse(inertiaTensor);
 
 			angularDamping = 1;
 			linearDamping = 1;
@@ -205,8 +212,6 @@ namespace pe {
 		*/
 		void calculateDerivedData();
 
-
-		void setInertiaTensor(const Matrix3x3& inertiaTensor);
 
 		/*
 			Add a force to the object without an application point,
@@ -252,12 +257,6 @@ namespace pe {
 		*/
 		void addForceAtLocalPoint(const Vector3D& force,
 			const Vector3D& point);
-
-		/*
-			Used to set mass directly unless we need to set an infinite
-			mass, in which case it can be set directly.
-		*/
-		void setMass(real mass);
 
 
 		// Sets the inverse mass to 0

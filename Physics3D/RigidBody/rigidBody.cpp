@@ -52,62 +52,12 @@ static inline void transformInertiaTensor(
 	Matrix3x3& inverseInertiaTensorWorld,
 	const Matrix3x3& inverseInertiaTensor, const Matrix3x4& rotationMatrix) {
 
-	real t4 = rotationMatrix.data[0] * inverseInertiaTensor.data[0] +
-		rotationMatrix.data[1] * inverseInertiaTensor.data[3] +
-		rotationMatrix.data[2] * inverseInertiaTensor.data[6];
-	real t9 = rotationMatrix.data[0] * inverseInertiaTensor.data[1] +
-		rotationMatrix.data[1] * inverseInertiaTensor.data[4] +
-		rotationMatrix.data[2] * inverseInertiaTensor.data[7];
-	real t14 = rotationMatrix.data[0] * inverseInertiaTensor.data[2] +
-		rotationMatrix.data[1] * inverseInertiaTensor.data[5] +
-		rotationMatrix.data[2] * inverseInertiaTensor.data[8];
-	real t28 = rotationMatrix.data[4] * inverseInertiaTensor.data[0] +
-		rotationMatrix.data[5] * inverseInertiaTensor.data[3] +
-		rotationMatrix.data[6] * inverseInertiaTensor.data[6];
-	real t33 = rotationMatrix.data[4] * inverseInertiaTensor.data[1] +
-		rotationMatrix.data[5] * inverseInertiaTensor.data[4] +
-		rotationMatrix.data[6] * inverseInertiaTensor.data[7];
-	real t38 = rotationMatrix.data[4] * inverseInertiaTensor.data[2] +
-		rotationMatrix.data[5] * inverseInertiaTensor.data[5] +
-		rotationMatrix.data[6] * inverseInertiaTensor.data[8];
-
-	real t52 = rotationMatrix.data[8] * inverseInertiaTensor.data[0] +
-		rotationMatrix.data[9] * inverseInertiaTensor.data[3] +
-		rotationMatrix.data[10] * inverseInertiaTensor.data[6];
-	real t57 = rotationMatrix.data[8] * inverseInertiaTensor.data[1] +
-		rotationMatrix.data[9] * inverseInertiaTensor.data[4] +
-		rotationMatrix.data[10] * inverseInertiaTensor.data[7];
-	real t62 = rotationMatrix.data[8] * inverseInertiaTensor.data[2] +
-		rotationMatrix.data[9] * inverseInertiaTensor.data[5] +
-		rotationMatrix.data[10] * inverseInertiaTensor.data[8];
-
-	inverseInertiaTensorWorld.data[0] = t4 * rotationMatrix.data[0] +
-		t9 * rotationMatrix.data[1] +
-		t14 * rotationMatrix.data[2];
-	inverseInertiaTensorWorld.data[1] = t4 * rotationMatrix.data[4] +
-		t9 * rotationMatrix.data[5] +
-		t14 * rotationMatrix.data[6];
-	inverseInertiaTensorWorld.data[2] = t4 * rotationMatrix.data[8] +
-		t9 * rotationMatrix.data[9] +
-		t14 * rotationMatrix.data[10];
-	inverseInertiaTensorWorld.data[3] = t28 * rotationMatrix.data[0] +
-		t33 * rotationMatrix.data[1] +
-		t38 * rotationMatrix.data[2];
-	inverseInertiaTensorWorld.data[4] = t28 * rotationMatrix.data[4] +
-		t33 * rotationMatrix.data[5] +
-		t38 * rotationMatrix.data[6];
-	inverseInertiaTensorWorld.data[5] = t28 * rotationMatrix.data[8] +
-		t33 * rotationMatrix.data[9] +
-		t38 * rotationMatrix.data[10];
-	inverseInertiaTensorWorld.data[6] = t52 * rotationMatrix.data[0] +
-		t57 * rotationMatrix.data[1] +
-		t62 * rotationMatrix.data[2];
-	inverseInertiaTensorWorld.data[7] = t52 * rotationMatrix.data[4] +
-		t57 * rotationMatrix.data[5] +
-		t62 * rotationMatrix.data[6];
-	inverseInertiaTensorWorld.data[8] = t52 * rotationMatrix.data[8] +
-		t57 * rotationMatrix.data[9] +
-		t62 * rotationMatrix.data[10];
+	// We only need to apply the rotation of the rigid body trasnform.
+	// The translation is not needed since it is not being shifted to
+	// a new origin.
+	Matrix3x3 r = rotationMatrix.getRotation();
+	inverseInertiaTensorWorld =
+        InertiaTensorUtil::rotate(inverseInertiaTensor, r);
 }
 
 
@@ -146,11 +96,6 @@ void RigidBody::setLinearDamping(real damping) {
 	else {
 		linearDamping = damping;
 	}
-}
-
-
-void RigidBody::setInertiaTensor(const Matrix3x3& inertiaTensor) {
-	inverseInertiaTensor.setInverse(inertiaTensor);
 }
 
 
@@ -237,12 +182,6 @@ void RigidBody::addForceAtLocalPoint(const Vector3D& force,
 	// We first convert to world coordinates then use the addForce function
 	Vector3D worldPoint = getPointInWorldCoordinates(point);
 	addForce(force, worldPoint);
-}
-
-
-void RigidBody::setMass(real mass) {
-	assert(mass >= 0.0);
-	inverseMass = ((real)1.0) / mass;
 }
 
 

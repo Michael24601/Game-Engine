@@ -21,9 +21,10 @@
 #ifndef MATRIX_3_BY_3_H
 #define MATRIX_3_BY_3_H
 
-#include "../../Core/System/precision.h"
-#include "../../Core/Math/vector3D.h"
-#include "../../Core/Math/quaternion.h"
+#include "../System/precision.h"
+#include "vector3D.h"
+#include "quaternion.h"
+#include "../System/logger.h"
 
 namespace pe {
 
@@ -184,6 +185,7 @@ namespace pe {
 				return inverse;
 			}
 			else {
+				LOG_ERROR("Matrix is not invertible.");
 				return *this;
 			}
 		}

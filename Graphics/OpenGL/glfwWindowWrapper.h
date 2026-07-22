@@ -134,6 +134,11 @@ namespace pe {
             return sourceHeight;
         }
 
+
+        float getAspectRatio() const {
+            return static_cast<float>(sourceWidth) / sourceHeight;
+        }
+
         
         glm::vec2 getCursorPosition() const {
             double xpos, ypos;

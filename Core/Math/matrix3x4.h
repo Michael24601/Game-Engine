@@ -393,6 +393,7 @@ namespace pe {
 		}
 
 
+		// This is always assumed to be a pure rotation.
 		Matrix3x3 getRotation() const {
 			return Matrix3x3(
 				data[0], data[1], data[2],

@@ -2,8 +2,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+#include <glm.hpp>
+#include <gtc/matrix_transform.hpp>
 
 namespace pe{
 
@@ -36,12 +36,15 @@ namespace pe{
 
         glm::mat4 getViewMatrix() const {
             glm::vec3 front;
-            front.x = cos(yaw) * cos(pitch);
-            front.y = sin(pitch);
-            front.z = sin(yaw) * cos(pitch);
+            front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+            front.y = sin(glm::radians(pitch));
+            front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
 
-            return glm::lookAt(position, position 
-                + glm::normalize(front), glm::vec3(0, 1, 0));
+            return glm::lookAt(
+                position,
+                position + glm::normalize(front),
+                glm::vec3(0, 1, 0)
+            );
         }
 
 

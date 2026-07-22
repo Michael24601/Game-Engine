@@ -2,7 +2,7 @@
 #ifndef COLLISION_TYPES_H
 #define COLLISION_TYPES_H
 
-#include "collider.h"
+#include "../../Core/Math/boundingVolume.h"
 #include "../RigidBody/rigidBody.h"
 #include "../../Core/Math/matrix3x4.h"
 
@@ -22,10 +22,11 @@ namespace pe{
         Vector3D halfSize;
         RigidBody* body;
 
-        CollisionBox(const Collider* box, RigidBody* body) {
+        CollisionBox(const BoundingVolume* box, RigidBody* body) {
             this->body = body;
-            halfSize = box->getScale();
-            transformMatrix = box->getTransformMatrix();
+            const Transform& t = box->getTransform();
+            halfSize = t.scale;
+            transformMatrix = t.transform;
         }
 
 
@@ -46,14 +47,13 @@ namespace pe{
         RigidBody* body;
         real radius;
 
-        CollisionSphere(const Collider* sphere, RigidBody* body) {
+        CollisionSphere(const BoundingVolume* sphere, RigidBody* body) {
             this->body = body;
             // We expect the scale of the sphere to be the same in
             // all directions.
-            radius = sphere->getScale().x;
-            // Sphere transform only includes translation since it is
-            // rotationally invariant
-            transformMatrix = sphere->getTransformMatrix();
+            const Transform& t = sphere->getTransform();
+            radius = t.scale.x;
+            transformMatrix = t.transform;
         }
 
         

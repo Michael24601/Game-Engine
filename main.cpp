@@ -1,6 +1,4 @@
 
-#include "iostream"
-
 #include "Graphics/OpenGL/glfwWindowWrapper.h"
 #include "Graphics/OpenGL/openglUtility.h"
 #include "Graphics/OpenGL/shaderProgram.h"
@@ -10,111 +8,15 @@
 #include "Physics3D/RigidBody/rigidBodyGravity.h"
 #include "Physics3D/FineCollisionDetection/fineCollisionSystem.h"
 #include "Physics3D/CollisionResolution/collisionResolver.h"
-#include "Physics3D/FineCollisionDetection/collider.h"
 #include "Core/Math/boundingBox.h"
 #include "Graphics/Mesh/mesh.h"
 #include "Graphics/Material/material.h"
 #include "Scene/Loaders/objLoader.h"
 #include "Graphics/OpenGL/GLMConverter.h"
-
-using namespace pe;
-
+#include "Scene/Camera/camera.h"
 #include <vector>
 
-std::vector<float> cubeVertices = {
-    // Front face (-Z)
-    -1.0f, -1.0f, -1.0f,
-     1.0f, -1.0f, -1.0f,
-     1.0f,  1.0f, -1.0f,
-
-    -1.0f, -1.0f, -1.0f,
-     1.0f,  1.0f, -1.0f,
-    -1.0f,  1.0f, -1.0f,
-
-
-    // Back face (+Z)
-     1.0f, -1.0f,  1.0f,
-    -1.0f, -1.0f,  1.0f,
-    -1.0f,  1.0f,  1.0f,
-
-     1.0f, -1.0f,  1.0f,
-    -1.0f,  1.0f,  1.0f,
-     1.0f,  1.0f,  1.0f,
-
-
-    // Left face (-X)
-    -1.0f, -1.0f,  1.0f,
-    -1.0f, -1.0f, -1.0f,
-    -1.0f,  1.0f, -1.0f,
-
-    -1.0f, -1.0f,  1.0f,
-    -1.0f,  1.0f, -1.0f,
-    -1.0f,  1.0f,  1.0f,
-
-
-    // Right face (+X)
-     1.0f, -1.0f, -1.0f,
-     1.0f, -1.0f,  1.0f,
-     1.0f,  1.0f,  1.0f,
-
-     1.0f, -1.0f, -1.0f,
-     1.0f,  1.0f,  1.0f,
-     1.0f,  1.0f, -1.0f,
-
-
-    // Bottom face (-Y)
-    -1.0f, -1.0f, -1.0f,
-    -1.0f, -1.0f,  1.0f,
-     1.0f, -1.0f,  1.0f,
-
-    -1.0f, -1.0f, -1.0f,
-     1.0f, -1.0f,  1.0f,
-     1.0f, -1.0f, -1.0f,
-
-
-    // Top face (+Y)
-    -1.0f,  1.0f,  1.0f,
-    -1.0f,  1.0f, -1.0f,
-     1.0f,  1.0f, -1.0f,
-
-    -1.0f,  1.0f,  1.0f,
-     1.0f,  1.0f, -1.0f,
-     1.0f,  1.0f,  1.0f
-};
-
-
-std::vector<float> cubeUniqueVertices = {
-    -1.0f, -1.0f, -1.0f,
-     1.0f, -1.0f, -1.0f,
-     1.0f,  1.0f, -1.0f,
-    -1.0f,  1.0f, -1.0f,
-    -1.0f, -1.0f,  1.0f,
-     1.0f, -1.0f,  1.0f,
-     1.0f,  1.0f,  1.0f,
-    -1.0f,  1.0f,  1.0f
-};
-
-
-std::vector<unsigned int> cubeIndices = {
-    0, 1, 2,
-    0, 2, 3,
-
-    5, 4, 7,
-    5, 7, 6,
-
-    4, 0, 3,
-    4, 3, 7,
-
-    1, 5, 6,
-    1, 6, 2,
-
-    4, 5, 1,
-    4, 1, 0,
-
-    3, 2, 6,
-    3, 6, 7
-};
-
+using namespace pe;
 
 int main(){
 
@@ -125,32 +27,7 @@ int main(){
     Mesh* mesh = loader.loadMesh("Assets/Objects/cube.obj");
     BoundingVolume* box = mesh->getBoundingVolume();
 
-    // Camera parameters
-    glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 10.0f);
-    glm::vec3 cameraTarget   = glm::vec3(0.0f, 0.0f, 0.0f);
-    glm::vec3 up             = glm::vec3(0.0f, 1.0f, 0.0f);
-
-    // View matrix
-    glm::mat4 view = glm::lookAt(
-        cameraPosition,
-        cameraTarget,
-        up
-    );
-
-    // Projection matrix
-    float fov = glm::radians(45.0f);
-    float aspectRatio = static_cast<float>(window.getWidth()) 
-        / static_cast<float>(window.getHeight());
-    float nearPlane = 0.1f;
-    float farPlane = 100.0f;
-
-    glm::mat4 projection = glm::perspective(
-        fov,
-        aspectRatio,
-        nearPlane,
-        farPlane
-    );
-
+    Camera camera(glm::vec3(0.0f, 0.0f, 10.0f), window.getAspectRatio());
 
     Shader shader(
         std::vector<unsigned int>{3}, 
@@ -162,23 +39,27 @@ int main(){
     Material material(&shader);
     material.setUniform("color", glm::vec4(1.0, 0, 0, 1.0));
     material.setUniform("model", glm::mat4(1.0));
-    material.setUniform("view", view);
-    material.setUniform("projection", projection);
+    material.setUniform("view", camera.getViewMatrix());
+    material.setUniform("projection", camera.getProjectionMatrix());
 
-    Collider* col1 = new Collider(box);
     real mass = 1.0;
-    Matrix3x3 tensor = col1->getLocalInertiaTensor(mass);
+    Matrix3x3 tensor = box->getInertiaTensor(mass);
+    tensor = InertiaTensorUtil::transform(tensor, box->getTransform(), mass);
     RigidBody* body = new RigidBody(mass, tensor);
+
     body->position = Vector3D(0.0, 3.0, 0.0);
     body->calculateDerivedData();
-    body->setAngularDamping(0.9);
-    body->setLinearDamping(0.9);
+    body->setAngularDamping(0.6);
+    body->setLinearDamping(0.6);
 
     RigidBodyGravity g(Vector3D(0.0, -9.8, 0.0));
 
     BoundingBox* floor = new BoundingBox(Vector3D(0.0, -2.0, 0.0), 
-        Matrix3x3::IDENTITY, Vector3D(10.0, 0.5, 10.0));
-    Collider* col2 = new Collider(floor);
+        Matrix3x3::IDENTITY, Vector3D(10.0, 0.5, 10.0));\
+
+
+    BoundingVolume* c1 = new BoundingBox();
+    BoundingVolume* c2 = new BoundingBox();
 
     float deltaT = 0.00001;
     float lastTime = glfwGetTime();
@@ -218,19 +99,22 @@ int main(){
         }
 
         std::optional<Collision> c = FineCollisionSystem::detectCollision(
-            body, nullptr, col1, col2);
+            body, nullptr, c1, floor);
 
         if(c.has_value()){
-            Contact contact(c.value(), 0.15, 0.005);
+            Contact contact(c.value(), 0.05, 0.01);
             std::vector<Contact> contacts{contact};
-            CollisionResolver resolver(3, 3, 0.01, 0.01);
+            CollisionResolver resolver(1, 1, 0.01, 0.01);
             resolver.resolveContacts(contacts, deltaT);
         }
 
         // Physics
         body->integrate(deltaT);
-        col1->update(body->transformMatrix, Vector3D(1.0));
-        col2->update(Matrix3x4::IDENTITY, Vector3D(1.0));
+        c1->set(box->getTransform());
+        c2->set(floor->getTransform());
+        c1->transform(Transform(body->transformMatrix, Vector3D(1.0)));
+        c2->transform(Transform(body->transformMatrix, Vector3D(1.0)));
+        floor->transform(Transform(Matrix3x4::IDENTITY, Vector3D(1.0)));
 
         material.setUniform("model", convert(body->transformMatrix));
 
@@ -255,10 +139,8 @@ int main(){
         }
     }
 
-
     delete floor;
-    delete col1;
-    delete col2;
+    delete c1;
     delete mesh;
 
     return 0;

@@ -18,40 +18,45 @@ namespace pe{
 
 	protected:
 
-		/*
-			The scale of the box after having fit it in local coordinates.
-		*/
+		// Shape of OBB
 		Vector3D halfsize;
-
-		
-		/*
-			The orientation of the bounding volume after fitting it
-			to the local object (still in local space).
-		*/
 		Matrix3x3 orientation;
-
-		/*
-			The offset of the object after fitting it in local space.
-		*/
 		Vector3D offset;
-
 
 	public:
 
 		BoundingBox() : halfsize{ Vector3D(1.0f) }, 
-			orientation{Matrix3x3::IDENTITY}, offset{Vector3D::ZERO} {}
+			orientation{Matrix3x3::IDENTITY}, offset{Vector3D::ZERO}{}
 
 
 		BoundingBox(
 			const Vector3D& offset, 
 			const Matrix3x3& orientation,
 			const Vector3D& halfsize
-		) : halfsize{halfsize}, orientation{orientation}, 
-			offset{offset} {}
+		) : halfsize{halfsize}, orientation{orientation}, offset{offset} {}
+
+
+		BoundingBox(const Transform& transform) : 
+			halfsize{transform.scale}, 
+			orientation{transform.transform.getRotation()}, 
+			offset{transform.transform.getTranslation()} {}
 
 
 		TYPE getType() const override {
 			return TYPE::BOX;
+		}
+
+
+		Matrix3x3 getInertiaTensor(real mass) const override {
+			// For a local unit box
+			real w2 = 4;
+			real h2 = 4;
+			real d2 = 4;
+			real factor = mass / 12.0;
+
+			return Matrix3x3(Vector3D(
+				factor * (h2 + d2), factor * (w2 + d2), factor * (w2 + h2)
+			));
 		}
 
 
@@ -133,17 +138,33 @@ namespace pe{
 		}
 
 
+		void set(const Transform& transform) override{
+			halfsize = transform.scale;
+			offset = transform.transform.getTranslation();
+			orientation = transform.transform.getRotation();
+		}
+
+
 		/*
 			Returns the position and orientation and scale
 			as a homogeneous matrix.
 		*/
-		Matrix3x4 getTransformMatrix() const override {
-			return Matrix3x4(orientation, offset);
+		Transform getTransform() const override {
+			return Transform(halfsize, orientation, offset);
 		}
 
+		
+		// Updates the shape
+		void transform(const Transform& transform) override{
 
-		Vector3D getScale() const override{
-			return halfsize;
+			// Combines initial scale used to fit box to local object,
+			// with the scale of the object in world coordinates.
+			Transform current(halfsize, orientation, offset);
+			Transform combined = current.combine(transform);
+
+			offset = combined.transform.getTranslation();
+			orientation = combined.transform.getRotation(); 
+			halfsize = combined.scale;
 		}
 
 	};

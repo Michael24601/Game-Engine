@@ -17,12 +17,9 @@ namespace pe {
 
 	protected:
 
-		// The radius of the sphere
+		// Shape
 		real radius;
-
-		// The offset of the sphere in local coordinates
 		Vector3D offset;
-
 		// No need to store a rotation as it is rotation invariant 
 
 	public:
@@ -40,6 +37,18 @@ namespace pe {
 
 		TYPE getType() const override {
 			return TYPE::SPHERE;
+		}
+
+
+		Matrix3x3 getInertiaTensor(real mass) const override {
+			// Local unit sphere
+			real value = 2.0 / 5.0 * mass;
+
+			return Matrix3x3(Vector3D(
+				value,
+				value,
+				value
+			));
 		}
 
 
@@ -93,19 +102,28 @@ namespace pe {
 		}
 
 
-		real getRadius() const {
-			return radius;
+		void set(const Transform& transform) override{
+			radius = transform.scale.x;
+			offset = transform.transform.getTranslation();
 		}
 
 
-		Matrix3x4 getTransformMatrix() const override {
+		Transform getTransform() const override {
 			// Rotation is always the identity
-			return Matrix3x4(offset);
+			return Transform(Vector3D(radius), Matrix3x3::IDENTITY, offset);
 		}
 
 
-		Vector3D getScale() const override{
-			return Vector3D(radius);
+		void transform(const Transform& transform) override{
+
+			// We expect the scale of the sphere to be the same in
+			// all directions.
+			radius = radius * transform.scale.max();
+		
+			// Sphere transform only includes translation since it is
+			// rotationally invariant.
+			offset = transform.transform.transformPoint(
+				offset.componentProduct(transform.scale));
 		}
 
 	};
